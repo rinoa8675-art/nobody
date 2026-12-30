@@ -5,9 +5,9 @@
 #korku .ad { margin: 0; font-size: clamp(44px, 9vw, 104px); line-height: .96; letter-spacing: -.04em; font-weight: 900; }
 #korku .ad small { display: block; font-size: .26em; letter-spacing: .32em; font-weight: 500; color: #8d867b; margin-bottom: 1em; }
 #korku .yol { margin: 0; max-width: 24em; color: #b9b2a6; font-size: 17px; line-height: 1.65; word-break: keep-all; }
-#korku .basla { pointer-events: auto; align-self: flex-start; font: 700 17px/1 inherit; font-family: inherit; color: #0a0a0b; background: #e9e4da; border: 0; border-radius: 999px; padding: 16px 28px; cursor: pointer; opacity: .35; }
-#korku.hazir .basla { opacity: 1; }
-#korku:not(.hazir) .basla { pointer-events: none; }
+#korku .basla { pointer-events: auto; align-self: flex-start; font: 700 17px/1 inherit; font-family: inherit; color: #0a0a0b; background: #e9e4da; border: 0; border-radius: 999px; padding: 16px 28px; cursor: pointer; }
+#korku .basla:disabled { opacity: .4; cursor: progress; }
+#korku .hal { margin: 0; max-width: 24em; color: #8d867b; font-size: 14px; line-height: 1.6; word-break: keep-all; }
 #korku .basla:focus-visible { outline: 3px solid #d2413a; outline-offset: 3px; }
 #korku .soz { position: absolute; left: 7vw; right: 7vw; bottom: 15vh; margin: 0; max-width: 21em; white-space: pre-line; word-break: keep-all; font-size: clamp(20px, 2.6vw + 10px, 34px); line-height: 1.55; font-weight: 600; letter-spacing: -.01em; text-shadow: 0 2px 18px #000, 0 0 3px #000; opacity: 0; transform: translateY(12px); transition: opacity .38s, transform .38s; }
 #korku .soz.ust { bottom: auto; top: 12vh; }
