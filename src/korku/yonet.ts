@@ -24,8 +24,8 @@ const ss = (a: number, b: number, x: number): number => { const t = Math.max(0, 
 export function korkuKur(o: Ortam): void {
   document.documentElement.classList.add('korku');
   const kat = document.createElement('div'); kat.id = 'korku';
-  const ON = ON_YAZI as string[];
-  kat.innerHTML = `<div class="kapak" tabindex="0"><section class="ilk"><p class="ad"><small>NOBODY</small>아무도<br>아닌 남자</p><p class="yol">불을 끄고, 천천히 내리세요.</p><button type="button" class="sesac">소리 켜기</button></section>${ON.map((t, i) => `<section class="cut"><img src="korku/${i + 1}.webp" alt="" width="768" height="512" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async"><p>${t}</p></section>`).join('')}<section class="kapi"><p>휴대폰 불빛을 켰다.</p><button type="button" class="basla" disabled>거울이 흐리다…</button><p class="hal" role="status">거울 속 얼굴을 만드는 중입니다. 처음 열면 30초에서 2분쯤 걸립니다.</p></section></div><p class="soz" aria-live="polite"></p><div class="ray" aria-hidden="true"><i></i></div><div class="kay" aria-hidden="true"></div>`;
+  const ON = ON_YAZI as { g: number; t: string }[];
+  kat.innerHTML = `<div class="kapak" tabindex="0"><section class="ilk"><p class="ad"><small>NOBODY</small>아무도<br>아닌 남자</p><p class="yol">불을 끄고, 천천히 내리세요.</p><button type="button" class="sesac">소리 켜기</button></section>${ON.map((c, i) => `<section class="cut" data-no="${i + 1}"><img src="korku/${c.g}.webp" alt="" width="768" height="512" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async"><p>${c.t}</p></section>`).join('')}<section class="kapi"><p>휴대폰 불빛을 켰다.</p><button type="button" class="basla" disabled>거울이 흐리다…</button><p class="hal" role="status">거울 속 얼굴을 만드는 중입니다. 처음 열면 30초에서 2분쯤 걸립니다.</p></section></div><p class="soz" aria-live="polite"></p><div class="ray" aria-hidden="true"><i></i></div><div class="kay" aria-hidden="true"></div>`;
   document.body.append(kat);
   const kapak = kat.querySelector('.kapak') as HTMLElement, soz = kat.querySelector('.soz') as HTMLElement, ray = kat.querySelector('.ray i') as HTMLElement, kay = kat.querySelector('.kay') as HTMLElement;
   const dugme = kat.querySelector('.basla') as HTMLButtonElement, hal = kat.querySelector('.hal') as HTMLElement; let sonEv = '';
@@ -49,11 +49,14 @@ export function korkuKur(o: Ortam): void {
   };
   const sesAc = (): void => { o.sesAc(true); ses(); void ac?.resume(); (kat.querySelector('.sesac') as HTMLElement).textContent = '소리 켜짐'; };
   (kat.querySelector('.sesac') as HTMLButtonElement).addEventListener('click', sesAc);
-  dugme.addEventListener('click', () => { basladi = true; kapak.classList.add('git'); sesAc(); hedef = 0.02; setTimeout(() => document.documentElement.classList.add('goster'), 700); });
+  dugme.addEventListener('click', () => { okuyan?.pause(); basladi = true; kapak.classList.add('git'); sesAc(); hedef = 0.02; setTimeout(() => document.documentElement.classList.add('goster'), 700); });
   kapak.addEventListener('scroll', () => { if (kapak.clientHeight > 100 && kapak.scrollTop > kapak.clientHeight * 0.6) baslat(); }, { passive: true });
   /** 얼굴은 독자가 두 번째 컷을 지날 때부터 뒤에서 만든다. 화면에는 '불빛을 켰다' 뒤에야 나온다. */ let acildi = false; const baslat = (): void => { if (acildi) return; acildi = true; o.ac(); };
+  for (const g of kapak.querySelectorAll('img')) g.addEventListener('error', () => g.remove()); // 아직 없는 그림의 컷은 글만
+  /** 낭독: 컷이 화면 가운데에 오면 그 컷의 목소리(korku/ses/NN.mp3)를 튼다. 소리를 켠 뒤에만, 파일이 없으면 조용히 넘어간다. */ let okuyan: HTMLAudioElement | null = null, okunan = 0;
+  const oku = (no: number): void => { if (!ac || no === okunan) return; okunan = no; okuyan?.pause(); const a2 = new Audio(`korku/ses/${String(no).padStart(2, '0')}.mp3`); a2.volume = 0.95; okuyan = a2; void a2.play().catch(() => {}); };
   // 앞 이야기의 글은 화면 가운데에 올 때 떠오른다.
-  const gor = new IntersectionObserver((L) => { for (const e of L) { e.target.classList.toggle('gor', e.isIntersecting); } }, { root: kapak, threshold: 0.55 }); for (const b of kapak.querySelectorAll('section')) gor.observe(b);
+  const gor = new IntersectionObserver((L) => { for (const e of L) { e.target.classList.toggle('gor', e.isIntersecting); const no = Number((e.target as HTMLElement).dataset.no); if (e.isIntersecting && no) oku(no); } }, { root: kapak, threshold: 0.55 }); for (const b of kapak.querySelectorAll('section')) gor.observe(b);
   const kare = (): void => {
     requestAnimationFrame(kare); const ev = o.evre(), hazir = ev === 'isik' || ev === 'hazir';
     if (ev !== sonEv) { sonEv = ev; kat.classList.toggle('hazir', hazir); dugme.disabled = !hazir; if (hazir) { dugme.textContent = '거울을 비춘다'; hal.textContent = '여기서부터는 휠(폰은 화면 아래쪽 쓸기)로 넘기고, 얼굴은 직접 만질 수 있습니다.'; } else if (!['aciliyor', 'siluet'].includes(ev)) { dugme.textContent = '열 수 없습니다'; hal.textContent = OLMADI[ev] ?? '이 기기에서는 열리지 않았습니다.'; } }
