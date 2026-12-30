@@ -34,3 +34,7 @@
 .korku #sahne { opacity: 0 !important; transition: opacity 1.6s ease !important; }
 .korku.goster #sahne { opacity: 1 !important; }
 #korku .kapak { background: #050506; }
+
+#korku .kapak section.cut { align-items: stretch; padding: 8vh 0; gap: 28px; }
+#korku .kapak section.cut img { display: block; width: min(100%, 1100px); height: auto; margin: 0 auto; box-shadow: 0 30px 80px #000; }
+#korku .kapak section.cut > p { padding: 0 8vw; width: min(100%, 1100px); box-sizing: border-box; margin: 0 auto !important; max-width: none !important; }
