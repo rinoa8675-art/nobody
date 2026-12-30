@@ -28,3 +28,9 @@
 @media (prefers-reduced-motion: reduce) { #korku .soz { transition: none; } }
 
 @media (prefers-reduced-motion: reduce) { #korku .kapak { scroll-behavior: auto; } #korku .kapak section:not(.ilk) > * { transition: none; } }
+
+/* 얼굴과 원본 화면 요소는 이야기가 부를 때까지 보이지 않는다 */
+.korku #ui, .korku #on { display: none !important; }
+.korku #sahne { opacity: 0 !important; transition: opacity 1.6s ease !important; }
+.korku.goster #sahne { opacity: 1 !important; }
+#korku .kapak { background: #050506; }
