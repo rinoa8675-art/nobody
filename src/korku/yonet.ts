@@ -23,7 +23,8 @@ const ss = (a: number, b: number, x: number): number => { const t = Math.max(0, 
 export function korkuKur(o: Ortam): void {
   document.documentElement.classList.add('korku');
   const kat = document.createElement('div'); kat.id = 'korku';
-  kat.innerHTML = `<div class="kapak"><p class="ad"><small>NOBODY</small>아무도<br>아닌 남자</p><p class="yol">불을 끄고, 소리를 켜세요.<br>휠이나 화면 아래쪽을 쓸어 내리면 이야기가 흐릅니다.<br>얼굴은 직접 만질 수 있습니다.</p><button type="button" class="basla" disabled>얼굴을 만드는 중…</button><p class="hal" role="status">처음 열면 30초에서 2분쯤 걸립니다. 그래픽 카드가 얼굴을 직접 그립니다.</p></div><p class="soz" aria-live="polite"></p><div class="ray" aria-hidden="true"><i></i></div><div class="kay" aria-hidden="true"></div>`;
+  const ON = ['보증금이 쌌다.\n이유는 묻지 않았다.', '욕실 불은 첫날부터 들어오지 않았다.\n관리인은 전구 문제가 아니라고 했다.', '거울은 벽에 붙박여 있었다.\n떼어 내려던 자국이 네 군데 있었다.', '세수를 하고 고개를 들면\n거울 속의 나는 반 박자 늦게 고개를 들었다.', '어느 밤, 나는 고개를 들지 않았다.\n\n거울 속의 그것은 들었다.'];
+  kat.innerHTML = `<div class="kapak" tabindex="0"><section class="ilk"><p class="ad"><small>NOBODY</small>아무도<br>아닌 남자</p><p class="yol">불을 끄고, 천천히 내리세요.</p><button type="button" class="sesac">소리 켜기</button></section>${ON.map((t) => `<section><p>${t}</p></section>`).join('')}<section class="kapi"><p>휴대폰 불빛을 켰다.</p><button type="button" class="basla" disabled>거울이 흐리다…</button><p class="hal" role="status">거울 속 얼굴을 만드는 중입니다. 처음 열면 30초에서 2분쯤 걸립니다.</p></section></div><p class="soz" aria-live="polite"></p><div class="ray" aria-hidden="true"><i></i></div><div class="kay" aria-hidden="true"></div>`;
   document.body.append(kat);
   const kapak = kat.querySelector('.kapak') as HTMLElement, soz = kat.querySelector('.soz') as HTMLElement, ray = kat.querySelector('.ray i') as HTMLElement, kay = kat.querySelector('.kay') as HTMLElement;
   const dugme = kat.querySelector('.basla') as HTMLButtonElement, hal = kat.querySelector('.hal') as HTMLElement; let sonEv = '';
@@ -45,10 +46,14 @@ export function korkuKur(o: Ortam): void {
     for (const f of [43, 43.7, 64.6]) { const os = ac.createOscillator(); os.type = 'sawtooth'; os.frequency.value = f; os.connect(lp); os.start(); }
     const vur = (): void => { if (!ac || !gm) return; const t = ac.currentTime; [0, 0.16].forEach((d, i) => { const os = ac!.createOscillator(), g = ac!.createGain(); os.frequency.setValueAtTime(i ? 52 : 62, t + d); os.frequency.exponentialRampToValueAtTime(34, t + d + 0.16); g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime((i ? 0.2 : 0.32) * (0.3 + gerilim), t + d + 0.012); g.gain.exponentialRampToValueAtTime(0.001, t + d + 0.24); os.connect(g).connect(gm!); os.start(t + d); os.stop(t + d + 0.3); }); setTimeout(vur, (1.15 - 0.62 * gerilim) * 1000); }; vur();
   };
-  dugme.addEventListener('click', () => { basladi = true; kapak.classList.add('git'); o.sesAc(true); ses(); hedef = 0.02; });
+  const sesAc = (): void => { o.sesAc(true); ses(); void ac?.resume(); (kat.querySelector('.sesac') as HTMLElement).textContent = '소리 켜짐'; };
+  (kat.querySelector('.sesac') as HTMLButtonElement).addEventListener('click', sesAc);
+  dugme.addEventListener('click', () => { basladi = true; kapak.classList.add('git'); sesAc(); hedef = 0.02; });
+  // 앞 이야기의 글은 화면 가운데에 올 때 떠오른다.
+  const gor = new IntersectionObserver((L) => { for (const e of L) e.target.classList.toggle('gor', e.isIntersecting); }, { root: kapak, threshold: 0.55 }); for (const b of kapak.querySelectorAll('section')) gor.observe(b);
   const kare = (): void => {
     requestAnimationFrame(kare); const ev = o.evre(), hazir = ev === 'isik' || ev === 'hazir';
-    if (ev !== sonEv) { sonEv = ev; kat.classList.toggle('hazir', hazir); dugme.disabled = !hazir; if (hazir) { dugme.textContent = '소리 켜고 시작'; hal.textContent = '휠을 굴리거나(폰은 화면 아래쪽을 쓸어) 넘기세요.'; } else if (!['aciliyor', 'siluet'].includes(ev)) { dugme.textContent = '열 수 없습니다'; hal.textContent = OLMADI[ev] ?? '이 기기에서는 열리지 않았습니다.'; } }
+    if (ev !== sonEv) { sonEv = ev; kat.classList.toggle('hazir', hazir); dugme.disabled = !hazir; if (hazir) { dugme.textContent = '거울을 비춘다'; hal.textContent = '여기서부터는 휠(폰은 화면 아래쪽 쓸기)로 넘기고, 얼굴은 직접 만질 수 있습니다.'; } else if (!['aciliyor', 'siluet'].includes(ev)) { dugme.textContent = '열 수 없습니다'; hal.textContent = OLMADI[ev] ?? '이 기기에서는 열리지 않았습니다.'; } }
     if (!hazir || !basladi) return;
     p += (hedef - p) * 0.08; enCok = Math.max(enCok, p); ray.style.transform = `scaleY(${p / SON})`;
     const i = Math.min(SON - 1, Math.floor(p)); if (i !== sahne) { sahne = i; const s = SAHNE[i]; soz.classList.remove('gor'); setTimeout(() => { soz.textContent = i === 3 && dokundu ? '……만졌네요.\n그는 기억합니다.' : s.soz + (s.alt ? '\n' : ''); if (s.alt) { const k = document.createElement('small'); k.textContent = s.alt; soz.append(k); } soz.classList.toggle('ust', !!s.ust); soz.classList.toggle('kizil', !!s.kizil); soz.classList.add('gor'); }, 380); }
