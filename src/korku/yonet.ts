@@ -49,9 +49,10 @@ export function korkuKur(o: Ortam): void {
   const sesAc = (): void => { o.sesAc(true); ses(); void ac?.resume(); (kat.querySelector('.sesac') as HTMLElement).textContent = '소리 켜짐'; };
   (kat.querySelector('.sesac') as HTMLButtonElement).addEventListener('click', sesAc);
   dugme.addEventListener('click', () => { basladi = true; kapak.classList.add('git'); sesAc(); hedef = 0.02; setTimeout(() => document.documentElement.classList.add('goster'), 700); });
+  kapak.addEventListener('scroll', () => { if (kapak.clientHeight > 100 && kapak.scrollTop > kapak.clientHeight * 0.6) baslat(); }, { passive: true });
   /** 얼굴은 독자가 두 번째 컷을 지날 때부터 뒤에서 만든다. 화면에는 '불빛을 켰다' 뒤에야 나온다. */ let acildi = false; const baslat = (): void => { if (acildi) return; acildi = true; o.ac(); };
   // 앞 이야기의 글은 화면 가운데에 올 때 떠오른다.
-  const gor = new IntersectionObserver((L) => { for (const e of L) { e.target.classList.toggle('gor', e.isIntersecting); if (e.isIntersecting && !e.target.classList.contains('ilk')) baslat(); } }, { root: kapak, threshold: 0.55 }); for (const b of kapak.querySelectorAll('section')) gor.observe(b);
+  const gor = new IntersectionObserver((L) => { for (const e of L) { e.target.classList.toggle('gor', e.isIntersecting); } }, { root: kapak, threshold: 0.55 }); for (const b of kapak.querySelectorAll('section')) gor.observe(b);
   const kare = (): void => {
     requestAnimationFrame(kare); const ev = o.evre(), hazir = ev === 'isik' || ev === 'hazir';
     if (ev !== sonEv) { sonEv = ev; kat.classList.toggle('hazir', hazir); dugme.disabled = !hazir; if (hazir) { dugme.textContent = '거울을 비춘다'; hal.textContent = '여기서부터는 휠(폰은 화면 아래쪽 쓸기)로 넘기고, 얼굴은 직접 만질 수 있습니다.'; } else if (!['aciliyor', 'siluet'].includes(ev)) { dugme.textContent = '열 수 없습니다'; hal.textContent = OLMADI[ev] ?? '이 기기에서는 열리지 않았습니다.'; } }
