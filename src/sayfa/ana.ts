@@ -12,6 +12,7 @@ import sahneKod from './sahne_isci.ts?kod';
 import { Ses } from './ses.ts';
 import { icYas } from '../yas/yas.ts';
 import { type Aygit, type Usul, usulSec } from './usul.ts';
+import { korkuKur } from '../korku/yonet.ts';
 
 document.getElementById('betiksiz')?.remove();
 const arama = new URLSearchParams(location.search), elle = arama.has('elle'), /** su, fön, fener, sıcaklık (src/alet); yayın derlemesinde kendiliğinden gelir (vite.config.ts `ALET`), `?alet=0` kapatır */ alet = __ALET__ ? arama.get('alet') !== '0' : arama.get('alet') === '1', /** tanıtım çekimi: H arayüzü söndürür, imleç hep görünür, halka yok */ kayit = arama.get('kayit') === '1', telefon = matchMedia('(pointer: coarse)').matches, /** `?yas=24`: o yaşta açılır */ ilkYas = Number(arama.get('yas')) || undefined, tuval = document.getElementById('sahne') as HTMLCanvasElement, ses = new Ses(); if (elle) for (const ad of ['on', 'soz']) document.getElementById(ad)?.remove(); /* araçta bekleme ekranı yok */ const ui = new Arayuz(dilSec(location.search, navigator.languages), telefon, (a) => ses.ac(a), kayit);
@@ -66,5 +67,6 @@ if (!navigator.gpu || eski) olmadi(isSecureContext || eski ? 'yok' : 'guvensiz')
   let zaman = 0, ilk = true; const izle = new ResizeObserver(([e]) => { const [w, h] = olcu(e); if (ilk) { ilk = false; if (w === en && h === boy) return; } clearTimeout(zaman); zaman = setTimeout(() => yolla({ t: 'boy', en: w, boy: h }), 90); }); try { izle.observe(tuval, { box: 'device-pixel-content-box' }); } catch { /* Safari: CSS boyunu izler, başka ölçekli ekrana geçince o boy değişmez */ izle.observe(tuval); const izleOran = (): void => matchMedia(`(resolution: ${devicePixelRatio}dppx)`).addEventListener('change', () => { const [w, h] = olcu(); yolla({ t: 'oran', oran: devicePixelRatio }); clearTimeout(zaman); zaman = setTimeout(() => yolla({ t: 'boy', en: w, boy: h }), 90); izleOran(); }, { once: true }); izleOran(); }
   if (!elle) { dinle(tuval, (g) => yolla({ t: 'g', g }), (b) => { basti = b; imlec(); }, alet ? { elde: () => elde, yolla: aletYolla } : undefined); document.addEventListener('visibilitychange', () => { yolla({ t: 'gizli', gizli: document.hidden }); ses.uyu(document.hidden); }); }
   addEventListener('resize', () => yolla({ t: 'oran', oran: devicePixelRatio })); ses.dinleniyor = (a) => yolla({ t: 'nefesIste', acik: a });
+  if (arama.get('korku') !== '0' && !elle) korkuKur({ yolla: (m) => (m.t === 'alet' || m.t === 'isi' ? aletYolla(m as AletGiden) : yolla(m as Giden)), tuval, evre: () => durum.evre, sesAc: (a2) => ses.ac(a2) });
   Object.assign(window, { nobody: { durum, /** Sınama araçları: sahne işçisinin kolu. */ cagri: (ad: string, ...v: unknown[]) => new Promise((tamam, olmaz) => { bekleyen.set(no, { tamam, olmaz }); yolla({ t: 'cagri', no: no++, ad, v }); }) } });
 }
