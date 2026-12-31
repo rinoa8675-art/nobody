@@ -38,3 +38,9 @@
 #korku .kapak section.cut { align-items: stretch; padding: 8vh 0; gap: 28px; }
 #korku .kapak section.cut img { display: block; width: min(100%, 1100px); height: auto; margin: 0 auto; box-shadow: 0 30px 80px #000; }
 #korku .kapak section.cut > p { padding: 0 8vw; width: min(100%, 1100px); box-sizing: border-box; margin: 0 auto !important; max-width: none !important; }
+
+#korku .soz.orta { top: 50%; bottom: auto; left: 50%; right: auto; width: min(86vw, 21em); transform: translate(-50%, -46%); text-align: center; }
+#korku .soz.orta.gor { transform: translate(-50%, -50%); }
+.korku.goster.bos #sahne { opacity: 0 !important; transition: opacity 1.6s; }
+#korku .yeniden { position: absolute; left: 50%; bottom: 9vh; transform: translateX(-50%); z-index: 6; padding: .7em 1.4em; font: inherit; font-size: 15px; color: #cfc8bc; background: none; border: 1px solid #5a554d; border-radius: 3px; cursor: pointer; }
+#korku .yeniden[hidden] { display: none; }

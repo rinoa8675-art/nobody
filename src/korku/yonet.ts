@@ -9,38 +9,39 @@ import './korku.css';
 import ON_YAZI from './on.json';
 
 interface Ortam { yolla(m: Giden | AletGiden): void; tuval: HTMLCanvasElement; evre(): string; sesAc(a: boolean): void; /** 얼굴 만들기를 시작한다(한 번) */ ac(): void }
-const SAHNE: { soz: string; alt?: string; ust?: boolean; kizil?: boolean }[] = [
-  { soz: '이사 온 집 욕실에는 불이 들어오지 않았다.', alt: '비춰 보세요.' },
-  { soz: '거울 속 얼굴은 내 얼굴이 아니었다.\n그런데 눈은 나를 따라왔다.', ust: true },
-  { soz: '거울을 한 번 볼 때마다\n그는 조금씩 늙었다.', alt: '내린 만큼 늙습니다.' },
+const SAHNE: { soz: string; alt?: string; ust?: boolean; kizil?: boolean; orta?: boolean }[] = [
+  { soz: '거울 속에 남자가 있었다.\n내 얼굴이 아니었다.', alt: '휠을 한 칸 내리세요. 폰은 화면 아래쪽을 쓸어 올리세요.' },
+  { soz: '본 적 있는 얼굴이었다.\n서랍 속 네 번째 사진.\n긁히기 전의.', ust: true },
+  { soz: '내가 볼 때마다 그는 늙었다.\n\n내가 늙을 몫을\n그가 대신 늙고 있었다.' },
   { soz: '만지지 마세요.', ust: true, kizil: true },
-  { soz: '욕실이 추워졌다.\n숨은 그의 입에서만 나왔다.' },
-  { soz: '나는 이제 하루에 한 번만 거울을 본다.\n그는 그 한 번에 십 년씩 늙는다.', ust: true },
-  { soz: '오늘은 그가 먼저 다가와 있었다.' },
-  { soz: '위로 올려도\n그는 젊어지지 않습니다.' },
+  { soz: '그의 입이 움직였다.\n소리는 없었다.\n\n보지 마.', kizil: true },
+  { soz: '아흔 번째 날이었다.\n그는 다 늙었고,\n거울은 비었다.', orta: true },
+  { soz: '아침에 세수를 하고 고개를 들었다.\n거울에는 아무도 없었다.\n\n칫솔꽂이의 다섯 번째 구멍은\n처음부터 내 자리였다.', alt: '다음에 이사 올 사람에게.  보지 마.', orta: true },
 ];
+const DOKUNDU = '……만졌네요.\n\n뺨이 따뜻했다.\n유리가 아니었다.';
 const ss = (a: number, b: number, x: number): number => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 export function korkuKur(o: Ortam): void {
   document.documentElement.classList.add('korku');
   const kat = document.createElement('div'); kat.id = 'korku';
   const ON = ON_YAZI as { g: number; t: string }[];
-  kat.innerHTML = `<div class="kapak" tabindex="0"><section class="ilk"><p class="ad"><small>NOBODY</small>아무도<br>아닌 남자</p><p class="yol">불을 끄고, 천천히 내리세요.</p><button type="button" class="sesac">소리 켜기</button></section>${ON.map((c, i) => `<section class="cut" data-no="${i + 1}"><img src="korku/${c.g}.webp" alt="" width="768" height="512" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async"><p>${c.t}</p></section>`).join('')}<section class="kapi"><p>휴대폰 불빛을 켰다.</p><button type="button" class="basla" disabled>거울이 흐리다…</button><p class="hal" role="status">거울 속 얼굴을 만드는 중입니다. 처음 열면 30초에서 2분쯤 걸립니다.</p></section></div><p class="soz" aria-live="polite"></p><div class="ray" aria-hidden="true"><i></i></div><div class="kay" aria-hidden="true"></div>`;
+  kat.innerHTML = `<div class="kapak" tabindex="0"><section class="ilk"><p class="ad"><small>NOBODY</small>아무도<br>아닌 남자</p><p class="yol">불을 끄고, 천천히 내리세요.</p><button type="button" class="sesac">소리 켜기</button></section>${ON.map((c, i) => `<section class="cut" data-no="${i + 1}"><img src="korku/${c.g}.webp" alt="" width="768" height="512" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async"><p>${c.t}</p></section>`).join('')}<section class="kapi"><p>휴대폰 불빛을 켰다.</p><button type="button" class="basla" disabled>거울이 흐리다…</button><p class="hal" role="status">거울 속 얼굴을 만드는 중입니다. 처음 열면 30초에서 2분쯤 걸립니다.</p></section></div><p class="soz" aria-live="polite"></p><div class="ray" aria-hidden="true"><i></i></div><div class="kay" aria-hidden="true"></div><button type="button" class="yeniden" hidden>처음부터 다시</button>`;
   document.body.append(kat);
   const kapak = kat.querySelector('.kapak') as HTMLElement, soz = kat.querySelector('.soz') as HTMLElement, ray = kat.querySelector('.ray i') as HTMLElement, kay = kat.querySelector('.kay') as HTMLElement;
+  const yeniden = kat.querySelector('.yeniden') as HTMLButtonElement; yeniden.addEventListener('click', () => location.reload());
   const dugme = kat.querySelector('.basla') as HTMLButtonElement, hal = kat.querySelector('.hal') as HTMLElement; let sonEv = '';
   const OLMADI: Record<string, string> = { yok: '이 브라우저에는 WebGPU가 없습니다. 최신 크롬이나 엣지로 열어 주세요.', kapali: '브라우저의 하드웨어 가속이 꺼져 있거나 그래픽 카드를 쓸 수 없습니다.', guvensiz: 'https 주소에서만 열립니다.', zayif: '이 기기의 그래픽 성능이나 메모리가 모자랍니다.', acilmadi: '여는 중에 오류가 났습니다. 새로 고쳐 보세요.', bozuldu: '그래픽 카드 연결이 끊겼습니다. 새로 고쳐 보세요.', yarida: '지난번에 열다가 멈췄습니다. 새로 고쳐 보세요.' };
   const SON = SAHNE.length; let hedef = 0, p = 0, enCok = 0, basladi = false, sahne = -1, dokundu = false;
   let sonYas = -1, zoom = 1, sonC = 99, fener: boolean | null = null, ac: AudioContext | null = null, gm: GainNode | null = null, gerilim = 0;
-  const it = (d: number): void => { if (!basladi) return; hedef = Math.max(0, Math.min(SON, hedef + d)); };
+  let sonAdim = 0; /** 한 번 굴리거나 쓸면 한 장면 */ const it = (d: number): void => { if (!basladi || !d) return; const t = performance.now(); if (t - sonAdim < 420) return; sonAdim = t; hedef = Math.max(0, Math.min(SON - 1, Math.round(hedef) + Math.sign(d))) + 0.02; };
   // 휠: 원본은 휠로 가까이·멀리 한다. 이야기 중에는 휠이 이야기를 넘긴다.
-  addEventListener('wheel', (e) => { if (!basladi || e.ctrlKey) return; e.preventDefault(); e.stopImmediatePropagation(); it((e.deltaY * (e.deltaMode === 1 ? 33 : 1)) / 900); }, { capture: true, passive: false });
-  addEventListener('keydown', (e) => { if (!basladi) return; const d = e.key === 'PageDown' || e.key === ' ' ? 0.5 : e.key === 'PageUp' ? -0.5 : 0; if (d) { e.preventDefault(); e.stopImmediatePropagation(); it(d); } }, true);
+  addEventListener('wheel', (e) => { if (!basladi || e.ctrlKey) return; e.preventDefault(); e.stopImmediatePropagation(); it(e.deltaY); }, { capture: true, passive: false });
+  addEventListener('keydown', (e) => { if (!basladi) return; const d = e.key === 'PageDown' || e.key === ' ' || e.key === 'ArrowDown' || e.key === 'Enter' ? 1 : e.key === 'PageUp' || e.key === 'ArrowUp' ? -1 : 0; if (d) { e.preventDefault(); e.stopImmediatePropagation(); it(d); } }, true);
   // 손가락: 화면 아래쪽 띠를 쓸면 이야기, 얼굴 쪽은 원본대로 잡고 당긴다.
   let ky = 0, kid = -1; kay.addEventListener('pointerdown', (e) => { kid = e.pointerId; ky = e.clientY; kay.setPointerCapture(kid); });
-  kay.addEventListener('pointermove', (e) => { if (e.pointerId !== kid) return; it(((ky - e.clientY) / innerHeight) * 2.2); ky = e.clientY; });
+  kay.addEventListener('pointerup', (e) => { if (e.pointerId !== kid) return; const dy = ky - e.clientY; it(Math.abs(dy) < 24 ? 1 : dy); }); // 쓸어 올리거나 톡 치면 다음
   for (const ad of ['pointerup', 'pointercancel'] as const) kay.addEventListener(ad, () => { kid = -1; });
-  o.tuval.addEventListener('pointerdown', () => { if (basladi && sahne === 3 && !dokundu) { dokundu = true; soz.textContent = '……만졌네요.\n그는 기억합니다.'; } });
+  o.tuval.addEventListener('pointerdown', () => { if (basladi && sahne === 3 && !dokundu) { dokundu = true; soz.textContent = DOKUNDU; } });
   const ses = (): void => {
     if (ac) return; ac = new AudioContext(); gm = ac.createGain(); gm.gain.value = 0.8; gm.connect(ac.destination);
     const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 130; const dg = ac.createGain(); dg.gain.value = 0.1; lp.connect(dg).connect(gm);
@@ -59,16 +60,16 @@ export function korkuKur(o: Ortam): void {
     requestAnimationFrame(kare); const ev = o.evre(), hazir = ev === 'isik' || ev === 'hazir';
     if (ev !== sonEv) { sonEv = ev; kat.classList.toggle('hazir', hazir); dugme.disabled = !hazir; if (hazir) { dugme.textContent = '거울을 비춘다'; hal.textContent = '여기서부터는 휠(폰은 화면 아래쪽 쓸기)로 넘기고, 얼굴은 직접 만질 수 있습니다.'; } else if (!['aciliyor', 'siluet'].includes(ev)) { dugme.textContent = '열 수 없습니다'; hal.textContent = OLMADI[ev] ?? '이 기기에서는 열리지 않았습니다.'; } }
     if (!hazir || !basladi) return;
-    p += (hedef - p) * 0.08; enCok = Math.max(enCok, p); ray.style.transform = `scaleY(${p / SON})`;
-    const i = Math.min(SON - 1, Math.floor(p)); if (i !== sahne) { sahne = i; const s = SAHNE[i]; soz.classList.remove('gor'); setTimeout(() => { soz.textContent = i === 3 && dokundu ? '……만졌네요.\n그는 기억합니다.' : s.soz + (s.alt ? '\n' : ''); if (s.alt) { const k = document.createElement('small'); k.textContent = s.alt; soz.append(k); } soz.classList.toggle('ust', !!s.ust); soz.classList.toggle('kizil', !!s.kizil); soz.classList.add('gor'); }, 380); }
+    p += (hedef - p) * 0.16; enCok = Math.max(enCok, p); ray.style.transform = `scaleY(${p / SON})`;
+    const i = Math.min(SON - 1, Math.floor(p)); if (i !== sahne) { sahne = i; const s = SAHNE[i]; soz.classList.remove('gor'); setTimeout(() => { soz.textContent = i === 3 && dokundu ? DOKUNDU : s.soz + (s.alt ? '\n' : ''); if (s.alt) { const k = document.createElement('small'); k.textContent = s.alt; soz.append(k); } soz.classList.toggle('ust', !!s.ust); soz.classList.toggle('kizil', !!s.kizil); soz.classList.toggle('orta', !!s.orta); yeniden.hidden = i !== SON - 1; soz.classList.add('gor'); }, 380); }
     // 나이: 내린 만큼(가장 멀리 간 곳 기준). 위로 올려도 젊어지지 않는다.
-    const yas = Math.round(24 + ss(1.8, 3.2, enCok) * 34 + ss(4.6, 6.4, enCok) * 32); if (yas !== sonYas) { sonYas = yas; o.yolla({ t: 'yas', yas: icYas(yas) }); }
+    const yas = Math.round(24 + ss(1.7, 2.6, enCok) * 34 + ss(3.6, 4.5, enCok) * 32); if (yas !== sonYas) { sonYas = yas; o.yolla({ t: 'yas', yas: icYas(yas) }); }
     // 거리: 6번째 장면에서 다가온다. 원본의 휠 명령(배율)을 그대로 쓴다.
-    const z = 1 - ss(5.7, 6.8, p) * 0.5 + ss(7.2, 7.9, p) * 0.3; if (Math.abs(z - zoom) > 0.004) { o.yolla({ t: 'g', g: { tur: 'yaklas', kat: z / zoom, x: 0, y: 0.18, parmak: true } }); zoom = z; }
+    const z = 1 - ss(3.6, 4.5, p) * 0.45; if (Math.abs(z - zoom) > 0.004) { o.yolla({ t: 'g', g: { tur: 'yaklas', kat: z / zoom, x: 0, y: 0.18, parmak: true } }); zoom = z; }
     // 방 온도: 4번째 장면에서 얼어붙는다(입김, 떨림, 붉은 코).
-    const C = Math.round(21 - ss(3.7, 4.5, p) * 27 * (1 - ss(5.4, 6.2, p))); if (C !== sonC) { sonC = C; o.yolla({ t: 'isi', C }); }
+    const C = Math.round(21 - ss(3.4, 4.2, p) * 27); if (C !== sonC) { sonC = C; o.yolla({ t: 'isi', C }); }
     // 손전등: 첫 장면과 마지막 앞 장면은 어둡다.
-    const f = p < 1.2 || (p > 6.2 && p < 7.3); if (f !== fener) { fener = f; o.yolla({ t: 'alet', ad: f ? 'fener' : null, hemen: false }); }
-    gerilim = Math.min(1, 0.1 + ss(0.5, 7, p) * 0.8);
+    const f = p < 1.5 || p > 3.5; document.documentElement.classList.toggle('bos', p > 4.6); /* 끝에서는 거울이 빈다 */ if (f !== fener) { fener = f; o.yolla({ t: 'alet', ad: f ? 'fener' : null, hemen: false }); }
+    gerilim = Math.min(1, 0.1 + ss(0.5, 4.5, p) * 0.9) * (1 - ss(5.2, 6, p));
   }; requestAnimationFrame(kare);
 }
