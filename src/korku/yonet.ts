@@ -6,6 +6,7 @@ import type { AletGiden } from '../alet/tur.ts';
 import type { Giden } from '../sayfa/ileti.ts';
 import { icYas } from '../yas/yas.ts';
 import './korku.css';
+import { fxKur } from './fx.ts';
 import ON_YAZI from './on.json';
 
 interface Ortam { yolla(m: Giden | AletGiden): void; tuval: HTMLCanvasElement; evre(): string; sesAc(a: boolean): void; /** 얼굴 만들기를 시작한다(한 번) */ ac(): void }
@@ -56,6 +57,7 @@ export function korkuKur(o: Ortam): void {
   for (const g of kapak.querySelectorAll('img')) g.addEventListener('error', () => g.remove()); // 아직 없는 그림의 컷은 글만
   // 앞 이야기의 글은 화면 가운데에 올 때 떠오른다.
   const gor = new IntersectionObserver((L) => { for (const e of L) { e.target.classList.toggle('gor', e.isIntersecting); } }, { root: kapak, threshold: 0.55 }); for (const b of kapak.querySelectorAll('section')) gor.observe(b);
+  fxKur({ kapak, kat, ses: () => ac, cikis: () => gm });
   const kare = (): void => {
     requestAnimationFrame(kare); const ev = o.evre(), hazir = ev === 'isik' || ev === 'hazir';
     if (ev !== sonEv) { sonEv = ev; kat.classList.toggle('hazir', hazir); dugme.disabled = !hazir; if (hazir) { dugme.textContent = '거울을 비춘다'; hal.textContent = '여기서부터는 휠(폰은 화면 아래쪽 쓸기)로 넘기고, 얼굴은 직접 만질 수 있습니다.'; } else if (!['aciliyor', 'siluet'].includes(ev)) { dugme.textContent = '열 수 없습니다'; hal.textContent = OLMADI[ev] ?? '이 기기에서는 열리지 않았습니다.'; } }

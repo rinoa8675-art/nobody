@@ -44,3 +44,35 @@
 .korku.goster.bos #sahne { opacity: 0 !important; transition: opacity 1.6s; }
 #korku .yeniden { position: absolute; left: 50%; bottom: 9vh; transform: translateX(-50%); z-index: 6; padding: .7em 1.4em; font: inherit; font-size: 15px; color: #cfc8bc; background: none; border: 1px solid #5a554d; border-radius: 3px; cursor: pointer; }
 #korku .yeniden[hidden] { display: none; }
+
+/* ── 컷 연출 (fx.ts) ── */
+#korku .kapak section.cut .g { position: relative; overflow: hidden; width: min(100%, 1100px); margin: 0 auto; box-shadow: 0 30px 80px #000; --mx: 50%; --my: 45%; }
+#korku .kapak section.cut .g img { width: 100%; margin: 0; box-shadow: none; will-change: transform; }
+#korku .kapak section.cut > p { opacity: 1 !important; transform: none !important; }
+#korku .sat { display: block; opacity: 0; transform: translateY(10px); transition: opacity .9s, transform .9s; }
+#korku .sat.gor { opacity: 1; transform: none; }
+#korku .ara { display: block; height: .85em; }
+#korku .sat.kizil { color: #d2413a; }
+#korku .sat.el1 { font-family: "Nanum Pen Script", "Gungsuh", serif; transform: rotate(-2.5deg) translateX(.6em); font-size: 1.12em; }
+#korku .sat.el2 { font-family: "Batang", "Noto Serif KR", serif; font-weight: 400; transform: rotate(1.8deg) translateX(2.2em); letter-spacing: .12em; }
+#korku .sat.el3 { font-family: monospace; font-size: .8em; transform: rotate(-.8deg) translateX(1.2em); letter-spacing: .3em; }
+#korku .saat { font-size: .62em; font-weight: 400; color: #9d968b; margin-top: 1.1em; }
+#korku .fener .g::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at var(--mx) var(--my), transparent 0, transparent 8%, rgb(2 2 3 / .55) 17%, rgb(2 2 3 / .95) 30%); }
+#korku .bugu .sis { position: absolute; inset: 0; pointer-events: none; background: rgb(170 184 184 / .20); -webkit-backdrop-filter: blur(7px) brightness(1.12); backdrop-filter: blur(7px) brightness(1.12); -webkit-mask-image: radial-gradient(circle at var(--mx) var(--my), transparent 0, transparent var(--r, 0%), #000 calc(var(--r, 0%) + 9%)); mask-image: radial-gradient(circle at var(--mx) var(--my), transparent 0, transparent var(--r, 0%), #000 calc(var(--r, 0%) + 9%)); }
+#korku .titre .g img { animation: korku-titre 3.1s steps(1) infinite; }
+@keyframes korku-titre { 0%, 100% { filter: brightness(1); } 7% { filter: brightness(.55); } 9% { filter: brightness(1.12); } 31% { filter: brightness(.7); } 33% { filter: brightness(1); } 62% { filter: brightness(.42); } 66% { filter: brightness(1.05); } 88% { filter: brightness(.8); } }
+#korku .cetele { width: min(100%, 1100px); box-sizing: border-box; margin: 0 auto; padding: 0 8vw; line-height: 34px; opacity: 1 !important; transform: none !important; }
+#korku .cetele i { display: inline-block; width: 2px; height: 22px; margin: 0 3px; background: #cfc8bc; opacity: 0; vertical-align: middle; }
+#korku .cetele i.on { opacity: .85; }
+#korku .cetele i:nth-child(5n) { height: 30px; transform: rotate(-64deg) translate(-2px, 12px); margin-right: 15px; }
+#korku .ayna { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; transition: filter 2.4s, transform 9s ease-out; }
+#korku .ayna.dondu { filter: contrast(1.3) brightness(.8); transform: scale(1.09); }
+#korku .aynali .g::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 45%, transparent 30%, rgb(0 0 0 / .85) 78%); }
+#korku .fis { position: absolute; left: 50%; bottom: 7vh; transform: translateX(-50%); margin: 0; z-index: 7; max-width: 86vw; font-size: 15px; color: #b9b2a6; text-shadow: 0 1px 10px #000; opacity: 0; transition: opacity 1.4s; pointer-events: none; text-align: center; word-break: keep-all; }
+#korku .fis.gor { opacity: 1; }
+#korku.sars .kapak { animation: korku-sars .9s linear; }
+@keyframes korku-sars { 0%, 34%, 40%, 100% { transform: none; } 4% { transform: translate(5px, 16px) rotate(.5deg); } 9% { transform: translate(-3px, -5px); } 15% { transform: translate(1px, 2px); } 44% { transform: translate(-6px, 20px) rotate(-.6deg); } 50% { transform: translate(3px, -6px); } 58% { transform: translate(-1px, 2px); } }
+#korku .secim { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+#korku .secim .hal { flex-basis: 100%; }
+#korku .secim button:disabled { opacity: .55; cursor: default; }
+@media (prefers-reduced-motion: reduce) { #korku .sat { transition: none; } #korku .titre .g img, #korku.sars .kapak { animation: none; } }
